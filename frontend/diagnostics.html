@@ -1,0 +1,567 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="description" content="Diagnose and improve your ML models with AI For AI">
+    <title>Diagnostics - AI For AI</title>
+
+    <!-- Bootstrap 5 CSS -->
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/css/bootstrap.min.css" rel="stylesheet">
+    <!-- Bootstrap Icons -->
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.2/font/bootstrap-icons.css" rel="stylesheet">
+    <!-- Google Fonts -->
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <!-- Chart.js for visualizations -->
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <!-- Custom CSS -->
+    <link href="css/styles.css" rel="stylesheet">
+    <style>
+        .confusion-matrix {
+            display: grid;
+            gap: 2px;
+            max-width: 400px;
+        }
+
+        .cm-cell {
+            padding: 15px;
+            text-align: center;
+            font-weight: bold;
+            border-radius: 4px;
+        }
+
+        .cm-header {
+            background: #e9ecef;
+            color: #495057;
+        }
+
+        .cm-tp,
+        .cm-tn {
+            background: linear-gradient(135deg, #10b981, #059669);
+            color: white;
+        }
+
+        .cm-fp,
+        .cm-fn {
+            background: linear-gradient(135deg, #ef4444, #dc2626);
+            color: white;
+        }
+
+        .chart-container {
+            position: relative;
+            height: 300px;
+        }
+
+        .small-value {
+            font-size: 0.8rem;
+        }
+    </style>
+</head>
+
+<body>
+    <!-- Navigation -->
+    <nav class="navbar navbar-expand-lg navbar-dark bg-dark fixed-top">
+        <div class="container-fluid">
+            <a class="navbar-brand d-flex align-items-center" href="index.html">
+                <i class="bi bi-robot me-2"></i>
+                <span class="fw-bold">AI For AI</span>
+            </a>
+            <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbarNav">
+                <span class="navbar-toggler-icon"></span>
+            </button>
+            <div class="collapse navbar-collapse" id="navbarNav">
+                <ul class="navbar-nav me-auto">
+                    <li class="nav-item"><a class="nav-link" href="index.html"><i class="bi bi-house me-1"></i> Home</a>
+                    </li>
+                    <li class="nav-item"><a class="nav-link" href="upload.html"><i class="bi bi-cloud-upload me-1"></i>
+                            Upload</a></li>
+                    <li class="nav-item"><a class="nav-link" href="datasets.html"><i class="bi bi-database me-1"></i>
+                            Datasets</a></li>
+                    <li class="nav-item"><a class="nav-link" href="training.html"><i class="bi bi-gear me-1"></i>
+                            Training</a></li>
+                    <li class="nav-item"><a class="nav-link active" href="diagnostics.html"><i
+                                class="bi bi-graph-up me-1"></i> Diagnostics</a></li>
+                </ul>
+                <button class="btn btn-outline-light" onclick="toggleChat()"><i class="bi bi-chat-dots me-1"></i>
+                    Chat</button>
+            </div>
+        </div>
+    </nav>
+
+    <!-- Main Content -->
+    <main class="main-content">
+        <div class="container py-5">
+            <!-- Page Header -->
+            <div class="text-center mb-4">
+                <h1 class="fw-bold"><i class="bi bi-graph-up me-2 text-primary"></i>Model Diagnostics</h1>
+                <p class="text-muted lead">Analyze performance and download your trained model</p>
+            </div>
+
+            <!-- Experiment Selector -->
+            <div class="row justify-content-center mb-4">
+                <div class="col-lg-10">
+                    <div class="report-card">
+                        <h5><i class="bi bi-list-check me-2"></i>Select Experiment</h5>
+                        <select class="form-select mt-3" id="experimentSelect" onchange="loadDiagnostics()">
+                            <option value="">Select a training experiment...</option>
+                        </select>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Diagnostics Content -->
+            <div id="diagnosticsContent" style="display: none;">
+                <div class="row justify-content-center">
+                    <div class="col-lg-10">
+                        <!-- Model Info -->
+                        <div class="report-card mb-4">
+                            <h5><i class="bi bi-info-circle me-2"></i>Model Information</h5>
+                            <div class="row mt-3">
+                                <div class="col-md-6">
+                                    <p><strong>Model:</strong> <span id="infoModelName">-</span></p>
+                                    <p><strong>Problem Type:</strong> <span id="infoProblemType">-</span></p>
+                                    <p><strong>Dataset:</strong> <span id="infoDataset">-</span></p>
+                                </div>
+                                <div class="col-md-6">
+                                    <p><strong>Training Time:</strong> <span id="infoTrainingTime">-</span></p>
+                                    <p><strong>Created:</strong> <span id="infoCreated">-</span></p>
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- Metrics -->
+                        <div class="report-card mb-4">
+                            <h5><i class="bi bi-speedometer2 me-2"></i>Performance Metrics</h5>
+                            <div class="row mt-3" id="metricsGrid"></div>
+                            <h6 class="mt-4">Training Metrics</h6>
+                            <div class="row" id="trainMetricsGrid"></div>
+                        </div>
+
+                        <!-- Visualization Section -->
+                        <div class="report-card mb-4" id="visualSection">
+                            <h5><i class="bi bi-bar-chart me-2"></i>Visualizations</h5>
+                            <div class="row mt-3">
+                                <!-- Confusion Matrix (Classification) -->
+                                <div class="col-md-6" id="confusionMatrixContainer" style="display: none;">
+                                    <h6>Confusion Matrix</h6>
+                                    <div id="confusionMatrix" class="confusion-matrix mt-2"></div>
+                                    <div class="mt-2 small text-muted">
+                                        <span class="badge bg-success">TP/TN</span> = Correct predictions
+                                        <span class="badge bg-danger ms-2">FP/FN</span> = Errors
+                                    </div>
+                                </div>
+
+                                <!-- Metrics Bar Chart -->
+                                <div class="col-md-6" id="metricsChartContainer">
+                                    <h6>Metrics Comparison</h6>
+                                    <div class="chart-container">
+                                        <canvas id="metricsChart"></canvas>
+                                    </div>
+                                </div>
+
+                                <!-- Residual Plot (Regression) -->
+                                <div class="col-md-6" id="residualContainer" style="display: none;">
+                                    <h6>Predicted vs Actual</h6>
+                                    <div class="chart-container">
+                                        <canvas id="residualChart"></canvas>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- Issues & Suggestions -->
+                        <div class="report-card mb-4" id="issuesSection" style="display: none;">
+                            <h5><i class="bi bi-exclamation-triangle me-2"></i>Issues Detected</h5>
+                            <div id="issuesList" class="mt-3"></div>
+                        </div>
+
+                        <div class="report-card mb-4" id="suggestionsSection" style="display: none;">
+                            <h5><i class="bi bi-lightbulb me-2"></i>Suggestions</h5>
+                            <div id="suggestionsList" class="mt-3"></div>
+                        </div>
+
+                        <!-- Actions -->
+                        <div class="report-card mb-4">
+                            <h5><i class="bi bi-download me-2"></i>Export Model</h5>
+                            <p class="text-muted">Download your trained model to use in production.</p>
+                            <button class="btn btn-primary btn-lg" id="downloadBtn" onclick="downloadModel()">
+                                <i class="bi bi-download me-2"></i>Download Model (.joblib)
+                            </button>
+                            <a href="training.html" class="btn btn-outline-secondary btn-lg ms-2">
+                                <i class="bi bi-arrow-clockwise me-2"></i>Train Another
+                            </a>
+                        </div>
+
+                        <!-- Verification Info -->
+                        <div class="report-card mb-4">
+                            <h5><i class="bi bi-shield-check me-2"></i>Verify Your Model</h5>
+                            <p class="text-muted">Use this Python code to load and test your downloaded model:</p>
+                            <pre class="bg-dark text-light p-3 rounded"><code id="verifyCode">import joblib
+import pandas as pd
+
+# Load the model
+model = joblib.load('your_model.joblib')
+
+# Load your test data
+test_data = pd.read_csv('test.csv')
+X_test = test_data.drop(columns=['target_column'])
+
+# Make predictions
+predictions = model.predict(X_test)
+print(predictions)</code></pre>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Empty State -->
+            <div id="emptyState" class="text-center py-5">
+                <i class="bi bi-bar-chart display-1 text-muted mb-4"></i>
+                <h4>No Experiments Yet</h4>
+                <p class="text-muted">Train a model first to see diagnostics</p>
+                <a href="training.html" class="btn btn-primary">
+                    <i class="bi bi-play-fill me-2"></i>Start Training
+                </a>
+            </div>
+        </div>
+    </main>
+
+    <!-- Chat Widget -->
+    <div id="chatWidget" class="chat-widget">
+        <div class="chat-header">
+            <div class="d-flex align-items-center"><i class="bi bi-robot me-2"></i><span class="fw-bold">AI
+                    Assistant</span></div>
+            <button class="btn btn-sm btn-close btn-close-white" onclick="toggleChat()"></button>
+        </div>
+        <div class="chat-messages" id="chatMessages"></div>
+        <div class="chat-input-container">
+            <input type="text" class="form-control" id="chatInput" placeholder="Ask me anything..."
+                onkeypress="handleChatKeypress(event)">
+            <button class="btn btn-primary" onclick="sendChatMessage()"><i class="bi bi-send"></i></button>
+        </div>
+    </div>
+    <button class="chat-toggle-btn" onclick="toggleChat()"><i class="bi bi-chat-dots"></i></button>
+
+    <!-- Footer -->
+    <footer class="footer py-4 bg-dark text-white">
+        <div class="container text-center">
+            <p class="mb-0">AI For AI - Your ML Model Doctor &copy; 2026</p>
+        </div>
+    </footer>
+
+    <!-- Bootstrap JS -->
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/js/bootstrap.bundle.min.js"></script>
+    <script src="js/app.js"></script>
+    <script>
+        let currentExperimentId = null;
+        let metricsChart = null;
+        let residualChart = null;
+
+        // Format large numbers nicely
+        function formatNumber(num) {
+            if (num === null || num === undefined || isNaN(num)) return '-';
+            const absNum = Math.abs(num);
+            if (absNum >= 1e12) return (num / 1e12).toFixed(2) + 'T';
+            if (absNum >= 1e9) return (num / 1e9).toFixed(2) + 'B';
+            if (absNum >= 1e6) return (num / 1e6).toFixed(2) + 'M';
+            if (absNum >= 1e3) return (num / 1e3).toFixed(2) + 'K';
+            if (absNum >= 100) return num.toFixed(1);
+            if (absNum >= 1) return num.toFixed(2);
+            return num.toFixed(4);
+        }
+
+        // Initialize on load
+        document.addEventListener('DOMContentLoaded', () => {
+            loadExperiments();
+            const urlParams = new URLSearchParams(window.location.search);
+            const expId = urlParams.get('experiment');
+            if (expId) {
+                setTimeout(() => {
+                    document.getElementById('experimentSelect').value = expId;
+                    loadDiagnostics();
+                }, 500);
+            }
+        });
+
+        async function loadExperiments() {
+            try {
+                const response = await fetch(`${API_BASE_URL}/api/training/experiments`);
+                if (response.ok) {
+                    const data = await response.json();
+                    const select = document.getElementById('experimentSelect');
+                    if (data.experiments.length === 0) {
+                        document.getElementById('emptyState').style.display = 'block';
+                        return;
+                    }
+                    document.getElementById('emptyState').style.display = 'none';
+                    data.experiments.forEach(exp => {
+                        const option = document.createElement('option');
+                        option.value = exp.id;
+                        const date = new Date(exp.created_at).toLocaleDateString();
+                        option.textContent = `#${exp.id} - ${exp.model_name} (${date})`;
+                        select.appendChild(option);
+                    });
+                }
+            } catch (error) {
+                console.error('Failed to load experiments:', error);
+            }
+        }
+
+        async function loadDiagnostics() {
+            const expId = document.getElementById('experimentSelect').value;
+            if (!expId) return;
+            currentExperimentId = expId;
+            try {
+                const response = await fetch(`${API_BASE_URL}/api/diagnostics/experiments/${expId}`);
+                if (response.ok) {
+                    const data = await response.json();
+                    displayDiagnostics(data);
+                }
+            } catch (error) {
+                console.error('Failed to load diagnostics:', error);
+            }
+        }
+
+        function displayDiagnostics(data) {
+            document.getElementById('diagnosticsContent').style.display = 'block';
+            document.getElementById('emptyState').style.display = 'none';
+
+            // Model info
+            document.getElementById('infoModelName').textContent = data.model_name;
+            document.getElementById('infoProblemType').textContent = data.problem_type;
+            document.getElementById('infoDataset').textContent = data.dataset?.filename || '-';
+            document.getElementById('infoTrainingTime').textContent = `${data.training_time_seconds}s`;
+            document.getElementById('infoCreated').textContent = data.created_at ? new Date(data.created_at).toLocaleString() : '-';
+
+            const valMetrics = data.val_metrics || {};
+            const trainMetrics = data.train_metrics || {};
+            const metricsGrid = document.getElementById('metricsGrid');
+            const trainGrid = document.getElementById('trainMetricsGrid');
+
+            if (data.problem_type === 'regression') {
+                metricsGrid.innerHTML = `
+                    <div class="col-md-3"><div class="stat-item"><div class="stat-value">${formatNumber(valMetrics.r2)}</div><div class="stat-label">R² Score</div></div></div>
+                    <div class="col-md-3"><div class="stat-item"><div class="stat-value">${formatNumber(valMetrics.rmse)}</div><div class="stat-label">RMSE</div></div></div>
+                    <div class="col-md-3"><div class="stat-item"><div class="stat-value">${formatNumber(valMetrics.mae)}</div><div class="stat-label">MAE</div></div></div>
+                    <div class="col-md-3"><div class="stat-item"><div class="stat-value">${formatNumber(valMetrics.mse)}</div><div class="stat-label">MSE</div></div></div>
+                `;
+                trainGrid.innerHTML = `
+                    <div class="col-md-3"><div class="stat-item bg-light"><div class="stat-value">${formatNumber(trainMetrics.r2)}</div><div class="stat-label">Train R²</div></div></div>
+                    <div class="col-md-3"><div class="stat-item bg-light"><div class="stat-value">${formatNumber(trainMetrics.rmse)}</div><div class="stat-label">Train RMSE</div></div></div>
+                `;
+
+                // Show regression chart
+                document.getElementById('confusionMatrixContainer').style.display = 'none';
+                document.getElementById('residualContainer').style.display = 'block';
+                createRegressionChart(trainMetrics, valMetrics, data.predicted_vs_actual);
+            } else {
+                metricsGrid.innerHTML = `
+                    <div class="col-md-3"><div class="stat-item"><div class="stat-value">${((valMetrics.accuracy || 0) * 100).toFixed(1)}%</div><div class="stat-label">Accuracy</div></div></div>
+                    <div class="col-md-3"><div class="stat-item"><div class="stat-value">${((valMetrics.precision || 0) * 100).toFixed(1)}%</div><div class="stat-label">Precision</div></div></div>
+                    <div class="col-md-3"><div class="stat-item"><div class="stat-value">${((valMetrics.recall || 0) * 100).toFixed(1)}%</div><div class="stat-label">Recall</div></div></div>
+                    <div class="col-md-3"><div class="stat-item"><div class="stat-value">${((valMetrics.f1 || 0) * 100).toFixed(1)}%</div><div class="stat-label">F1 Score</div></div></div>
+                `;
+                trainGrid.innerHTML = `
+                    <div class="col-md-3"><div class="stat-item bg-light"><div class="stat-value">${((trainMetrics.accuracy || 0) * 100).toFixed(1)}%</div><div class="stat-label">Train Accuracy</div></div></div>
+                    <div class="col-md-3"><div class="stat-item bg-light"><div class="stat-value">${((trainMetrics.f1 || 0) * 100).toFixed(1)}%</div><div class="stat-label">Train F1</div></div></div>
+                `;
+
+                // Show confusion matrix
+                document.getElementById('confusionMatrixContainer').style.display = 'block';
+                document.getElementById('residualContainer').style.display = 'none';
+                createConfusionMatrix(data.confusion_matrix);
+                createClassificationChart(trainMetrics, valMetrics);
+            }
+
+            // Issues
+            if (data.issues && data.issues.length > 0) {
+                document.getElementById('issuesSection').style.display = 'block';
+                document.getElementById('issuesList').innerHTML = data.issues.map(issue => `
+                    <div class="alert alert-${issue.severity === 'high' ? 'danger' : 'warning'}">
+                        <strong><i class="bi bi-exclamation-circle me-2"></i>${issue.type.replace('_', ' ').toUpperCase()}</strong>
+                        <p class="mb-0">${issue.message}</p>
+                    </div>
+                `).join('');
+            } else {
+                document.getElementById('issuesSection').style.display = 'none';
+            }
+
+            // Suggestions
+            if (data.suggestions && data.suggestions.length > 0) {
+                document.getElementById('suggestionsSection').style.display = 'block';
+                document.getElementById('suggestionsList').innerHTML = data.suggestions.map(sug => `
+                    <div class="alert alert-info">
+                        <i class="bi bi-lightbulb me-2"></i>${sug.suggestion}
+                    </div>
+                `).join('');
+            } else {
+                document.getElementById('suggestionsSection').style.display = 'none';
+            }
+        }
+
+        function createConfusionMatrix(cm) {
+            const container = document.getElementById('confusionMatrix');
+            if (!cm || cm.length === 0) {
+                container.innerHTML = '<p class="text-muted">No confusion matrix data available</p>';
+                return;
+            }
+
+            // For binary classification (2x2 matrix)
+            if (cm.length === 2) {
+                const tn = cm[0][0], fp = cm[0][1], fn = cm[1][0], tp = cm[1][1];
+                container.style.gridTemplateColumns = 'auto repeat(2, 1fr)';
+                container.innerHTML = `
+                    <div class="cm-cell"></div>
+                    <div class="cm-cell cm-header">Pred: 0</div>
+                    <div class="cm-cell cm-header">Pred: 1</div>
+                    <div class="cm-cell cm-header">Actual: 0</div>
+                    <div class="cm-cell cm-tn" title="True Negative">${tn} <small>TN</small></div>
+                    <div class="cm-cell cm-fp" title="False Positive">${fp} <small>FP</small></div>
+                    <div class="cm-cell cm-header">Actual: 1</div>
+                    <div class="cm-cell cm-fn" title="False Negative">${fn} <small>FN</small></div>
+                    <div class="cm-cell cm-tp" title="True Positive">${tp} <small>TP</small></div>
+                `;
+            } else {
+                // Multi-class: simple grid
+                const n = cm.length;
+                container.style.gridTemplateColumns = `auto repeat(${n}, 1fr)`;
+                let html = '<div class="cm-cell"></div>';
+                for (let i = 0; i < n; i++) html += `<div class="cm-cell cm-header">P:${i}</div>`;
+                for (let i = 0; i < n; i++) {
+                    html += `<div class="cm-cell cm-header">A:${i}</div>`;
+                    for (let j = 0; j < n; j++) {
+                        const isCorrect = i === j;
+                        html += `<div class="cm-cell ${isCorrect ? 'cm-tp' : 'cm-fp'}">${cm[i][j]}</div>`;
+                    }
+                }
+                container.innerHTML = html;
+            }
+        }
+
+        function createClassificationChart(train, val) {
+            const ctx = document.getElementById('metricsChart').getContext('2d');
+            if (metricsChart) metricsChart.destroy();
+
+            metricsChart = new Chart(ctx, {
+                type: 'bar',
+                data: {
+                    labels: ['Accuracy', 'Precision', 'Recall', 'F1'],
+                    datasets: [
+                        {
+                            label: 'Training',
+                            data: [(train.accuracy || 0) * 100, (train.precision || 0) * 100, (train.recall || 0) * 100, (train.f1 || 0) * 100],
+                            backgroundColor: 'rgba(99, 102, 241, 0.7)',
+                        },
+                        {
+                            label: 'Validation',
+                            data: [(val.accuracy || 0) * 100, (val.precision || 0) * 100, (val.recall || 0) * 100, (val.f1 || 0) * 100],
+                            backgroundColor: 'rgba(16, 185, 129, 0.7)',
+                        }
+                    ]
+                },
+                options: {
+                    responsive: true,
+                    maintainAspectRatio: false,
+                    scales: { y: { beginAtZero: true, max: 100 } }
+                }
+            });
+        }
+
+        function createRegressionChart(train, val, predictedVsActual) {
+            const ctx = document.getElementById('metricsChart').getContext('2d');
+            if (metricsChart) metricsChart.destroy();
+
+            metricsChart = new Chart(ctx, {
+                type: 'bar',
+                data: {
+                    labels: ['R²'],
+                    datasets: [
+                        {
+                            label: 'Training',
+                            data: [train.r2 || 0],
+                            backgroundColor: 'rgba(99, 102, 241, 0.7)',
+                        },
+                        {
+                            label: 'Validation',
+                            data: [val.r2 || 0],
+                            backgroundColor: 'rgba(16, 185, 129, 0.7)',
+                        }
+                    ]
+                },
+                options: {
+                    responsive: true,
+                    maintainAspectRatio: false,
+                    scales: { y: { beginAtZero: true, max: 1 } }
+                }
+            });
+
+            // Create Predicted vs Actual scatter chart
+            if (predictedVsActual) {
+                createPredictedVsActualChart(predictedVsActual);
+            }
+        }
+
+        function createPredictedVsActualChart(data) {
+            const ctx = document.getElementById('residualChart').getContext('2d');
+            if (residualChart) residualChart.destroy();
+
+            // Create scatter data
+            const scatterData = data.actual.map((actual, i) => ({
+                x: actual,
+                y: data.predicted[i]
+            }));
+
+            // Calculate min/max for perfect line
+            const allValues = [...data.actual, ...data.predicted];
+            const minVal = Math.min(...allValues);
+            const maxVal = Math.max(...allValues);
+
+            residualChart = new Chart(ctx, {
+                type: 'scatter',
+                data: {
+                    datasets: [
+                        {
+                            label: 'Predictions',
+                            data: scatterData,
+                            backgroundColor: 'rgba(99, 102, 241, 0.6)',
+                            borderColor: 'rgba(99, 102, 241, 1)',
+                            pointRadius: 4,
+                        },
+                        {
+                            label: 'Perfect Prediction',
+                            data: [{ x: minVal, y: minVal }, { x: maxVal, y: maxVal }],
+                            type: 'line',
+                            borderColor: 'rgba(239, 68, 68, 0.8)',
+                            borderWidth: 2,
+                            borderDash: [5, 5],
+                            pointRadius: 0,
+                            fill: false,
+                        }
+                    ]
+                },
+                options: {
+                    responsive: true,
+                    maintainAspectRatio: false,
+                    plugins: {
+                        title: {
+                            display: true,
+                            text: 'Predicted vs Actual (closer to red line = better)'
+                        }
+                    },
+                    scales: {
+                        x: { title: { display: true, text: 'Actual Values' } },
+                        y: { title: { display: true, text: 'Predicted Values' } }
+                    }
+                }
+            });
+        }
+
+        async function downloadModel() {
+            if (!currentExperimentId) return;
+            window.location.href = `${API_BASE_URL}/api/diagnostics/models/${currentExperimentId}/download`;
+        }
+    </script>
+</body>
+
+</html>

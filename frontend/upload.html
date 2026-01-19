@@ -1,0 +1,203 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="description"
+        content="Upload your dataset to AI For AI for automatic analysis and model recommendations">
+    <title>Upload Dataset - AI For AI</title>
+
+    <!-- Bootstrap 5 CSS -->
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/css/bootstrap.min.css" rel="stylesheet">
+    <!-- Bootstrap Icons -->
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.2/font/bootstrap-icons.css" rel="stylesheet">
+    <!-- Google Fonts -->
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <!-- Custom CSS -->
+    <link href="css/styles.css" rel="stylesheet">
+</head>
+
+<body>
+    <!-- Navigation -->
+    <nav class="navbar navbar-expand-lg navbar-dark bg-dark fixed-top">
+        <div class="container-fluid">
+            <a class="navbar-brand d-flex align-items-center" href="index.html">
+                <i class="bi bi-robot me-2"></i>
+                <span class="fw-bold">AI For AI</span>
+            </a>
+            <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbarNav">
+                <span class="navbar-toggler-icon"></span>
+            </button>
+            <div class="collapse navbar-collapse" id="navbarNav">
+                <ul class="navbar-nav me-auto">
+                    <li class="nav-item">
+                        <a class="nav-link" href="index.html">
+                            <i class="bi bi-house me-1"></i> Home
+                        </a>
+                    </li>
+                    <li class="nav-item">
+                        <a class="nav-link active" href="upload.html">
+                            <i class="bi bi-cloud-upload me-1"></i> Upload
+                        </a>
+                    </li>
+                    <li class="nav-item">
+                        <a class="nav-link" href="datasets.html">
+                            <i class="bi bi-database me-1"></i> Datasets
+                        </a>
+                    </li>
+                    <li class="nav-item">
+                        <a class="nav-link" href="training.html">
+                            <i class="bi bi-gear me-1"></i> Training
+                        </a>
+                    </li>
+                    <li class="nav-item">
+                        <a class="nav-link" href="diagnostics.html">
+                            <i class="bi bi-graph-up me-1"></i> Diagnostics
+                        </a>
+                    </li>
+                </ul>
+                <button class="btn btn-outline-light" onclick="toggleChat()">
+                    <i class="bi bi-chat-dots me-1"></i> Chat
+                </button>
+            </div>
+        </div>
+    </nav>
+
+    <!-- Main Content -->
+    <main class="main-content">
+        <div class="container py-5">
+            <div class="upload-container">
+                <!-- Page Header -->
+                <div class="text-center mb-5">
+                    <h1 class="fw-bold">
+                        <i class="bi bi-cloud-upload me-2 text-primary"></i>
+                        Upload Dataset
+                    </h1>
+                    <p class="text-muted lead">
+                        Drop your CSV, JSON, or Parquet file and let AI analyze it automatically
+                    </p>
+                </div>
+
+                <!-- Upload Zone -->
+                <div class="upload-zone" id="uploadZone" onclick="document.getElementById('fileInput').click()">
+                    <i class="bi bi-cloud-arrow-up"></i>
+                    <h4>Drag and drop your file here</h4>
+                    <p>or click to browse</p>
+                    <div class="file-formats">
+                        <span class="format-badge">CSV</span>
+                        <span class="format-badge">JSON</span>
+                        <span class="format-badge">Parquet</span>
+                    </div>
+                    <input type="file" id="fileInput" accept=".csv,.json,.parquet" style="display: none;"
+                        onchange="handleFileSelect(event)">
+                </div>
+
+                <!-- Upload Progress -->
+                <div class="upload-progress" id="uploadProgress">
+                    <div class="d-flex justify-content-between mb-2">
+                        <span id="uploadFileName">Uploading...</span>
+                        <span id="uploadPercent">0%</span>
+                    </div>
+                    <div class="progress">
+                        <div class="progress-bar" id="progressBar" role="progressbar" style="width: 0%"></div>
+                    </div>
+                </div>
+
+                <!-- Data Preview -->
+                <div class="data-preview" id="dataPreview">
+                    <div class="preview-card">
+                        <div class="preview-header">
+                            <h5><i class="bi bi-table me-2"></i>Data Preview</h5>
+                            <span class="badge bg-primary" id="previewRowCount">0 rows</span>
+                        </div>
+                        <div class="table-responsive">
+                            <table class="table table-striped data-table" id="previewTable">
+                                <thead id="previewTableHead"></thead>
+                                <tbody id="previewTableBody"></tbody>
+                            </table>
+                        </div>
+                    </div>
+
+                    <!-- Quality Report -->
+                    <div class="quality-report">
+                        <div class="report-card">
+                            <h5><i class="bi bi-clipboard-data me-2"></i>Data Quality Report</h5>
+                            <div class="stat-grid" id="statsGrid">
+                                <!-- Stats will be populated dynamically -->
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Column Types -->
+                    <div class="column-types mt-4">
+                        <div class="report-card">
+                            <h5><i class="bi bi-columns me-2"></i>Detected Column Types</h5>
+                            <div id="columnTypesContainer">
+                                <!-- Column types will be populated dynamically -->
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Issues -->
+                    <div class="issues-list mt-4" id="issuesList" style="display: none;">
+                        <div class="report-card">
+                            <h5><i class="bi bi-exclamation-triangle me-2"></i>Detected Issues</h5>
+                            <div id="issuesContainer">
+                                <!-- Issues will be populated dynamically -->
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Actions -->
+                    <div class="mt-4 d-flex gap-3 justify-content-center">
+                        <a href="datasets.html" class="btn btn-outline-secondary btn-lg">
+                            <i class="bi bi-database me-2"></i>View All Datasets
+                        </a>
+                        <a href="training.html" class="btn btn-primary btn-lg" id="trainBtn" style="display: none;">
+                            <i class="bi bi-play-circle me-2"></i>Start Training
+                        </a>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </main>
+
+    <!-- Chat Widget -->
+    <div id="chatWidget" class="chat-widget">
+        <div class="chat-header">
+            <div class="d-flex align-items-center">
+                <i class="bi bi-robot me-2"></i>
+                <span class="fw-bold">AI Assistant</span>
+            </div>
+            <button class="btn btn-sm btn-close btn-close-white" onclick="toggleChat()"></button>
+        </div>
+        <div class="chat-messages" id="chatMessages"></div>
+        <div class="chat-input-container">
+            <input type="text" class="form-control" id="chatInput" placeholder="Ask me anything..."
+                onkeypress="handleChatKeypress(event)">
+            <button class="btn btn-primary" onclick="sendChatMessage()">
+                <i class="bi bi-send"></i>
+            </button>
+        </div>
+    </div>
+
+    <!-- Chat Toggle Button -->
+    <button class="chat-toggle-btn" onclick="toggleChat()">
+        <i class="bi bi-chat-dots"></i>
+    </button>
+
+    <!-- Footer -->
+    <footer class="footer py-4 bg-dark text-white">
+        <div class="container text-center">
+            <p class="mb-0">AI For AI - Your ML Model Doctor &copy; 2026</p>
+        </div>
+    </footer>
+
+    <!-- Bootstrap JS -->
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/js/bootstrap.bundle.min.js"></script>
+    <!-- Custom JS -->
+    <script src="js/app.js"></script>
+</body>
+
+</html>

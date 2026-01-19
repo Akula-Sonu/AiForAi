@@ -1,0 +1,13 @@
+{
+  "experiment_id": 11,
+  "model_name": "kmeans",
+  "saved_at": "2026-01-12T14:32:29.328941",
+  "file_path": "storage\\models\\model_11_kmeans_20260112_143229.joblib",
+  "file_size_bytes": 65639,
+  "target_column": "gender",
+  "train_metrics": {
+    "n_clusters": 5,
+    "silhouette": 0.5612
+  },
+  "val_metrics": {}
+}

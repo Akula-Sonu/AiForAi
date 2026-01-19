@@ -1,0 +1,252 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="description" content="AI For AI - Intelligent ML Platform that acts as a doctor for your ML models">
+    <title>AI For AI - Your ML Model Doctor</title>
+    
+    <!-- Bootstrap 5 CSS -->
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/css/bootstrap.min.css" rel="stylesheet">
+    <!-- Bootstrap Icons -->
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.2/font/bootstrap-icons.css" rel="stylesheet">
+    <!-- Google Fonts -->
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <!-- Custom CSS -->
+    <link href="css/styles.css" rel="stylesheet">
+</head>
+<body>
+    <!-- Navigation -->
+    <nav class="navbar navbar-expand-lg navbar-dark bg-dark fixed-top">
+        <div class="container-fluid">
+            <a class="navbar-brand d-flex align-items-center" href="index.html">
+                <i class="bi bi-robot me-2"></i>
+                <span class="fw-bold">AI For AI</span>
+            </a>
+            <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbarNav">
+                <span class="navbar-toggler-icon"></span>
+            </button>
+            <div class="collapse navbar-collapse" id="navbarNav">
+                <ul class="navbar-nav me-auto">
+                    <li class="nav-item">
+                        <a class="nav-link active" href="index.html">
+                            <i class="bi bi-house me-1"></i> Home
+                        </a>
+                    </li>
+                    <li class="nav-item">
+                        <a class="nav-link" href="upload.html">
+                            <i class="bi bi-cloud-upload me-1"></i> Upload
+                        </a>
+                    </li>
+                    <li class="nav-item">
+                        <a class="nav-link" href="datasets.html">
+                            <i class="bi bi-database me-1"></i> Datasets
+                        </a>
+                    </li>
+                    <li class="nav-item">
+                        <a class="nav-link" href="training.html">
+                            <i class="bi bi-gear me-1"></i> Training
+                        </a>
+                    </li>
+                    <li class="nav-item">
+                        <a class="nav-link" href="diagnostics.html">
+                            <i class="bi bi-graph-up me-1"></i> Diagnostics
+                        </a>
+                    </li>
+                </ul>
+                <button class="btn btn-outline-light" onclick="toggleChat()">
+                    <i class="bi bi-chat-dots me-1"></i> Chat
+                </button>
+            </div>
+        </div>
+    </nav>
+
+    <!-- Main Content -->
+    <main class="main-content">
+        <!-- Hero Section -->
+        <section class="hero-section">
+            <div class="container">
+                <div class="row align-items-center min-vh-75">
+                    <div class="col-lg-6">
+                        <h1 class="display-4 fw-bold mb-4">
+                            <span class="gradient-text">AI For AI</span>
+                            <br>Your ML Model Doctor
+                        </h1>
+                        <p class="lead mb-4 text-muted">
+                            The intelligent end-to-end ML platform that auto-detects datasets, 
+                            recommends models, trains with early stopping, diagnoses performance issues, 
+                            and provides actionable suggestions.
+                        </p>
+                        <div class="d-flex gap-3">
+                            <a href="upload.html" class="btn btn-primary btn-lg">
+                                <i class="bi bi-cloud-upload me-2"></i> Upload Dataset
+                            </a>
+                            <button class="btn btn-outline-secondary btn-lg" onclick="toggleChat()">
+                                <i class="bi bi-chat-dots me-2"></i> Ask AI
+                            </button>
+                        </div>
+                    </div>
+                    <div class="col-lg-6 text-center">
+                        <div class="hero-illustration">
+                            <div class="floating-card card-1">
+                                <i class="bi bi-database"></i>
+                                <span>Auto-detect Data</span>
+                            </div>
+                            <div class="floating-card card-2">
+                                <i class="bi bi-cpu"></i>
+                                <span>Smart Training</span>
+                            </div>
+                            <div class="floating-card card-3">
+                                <i class="bi bi-graph-up"></i>
+                                <span>Diagnose Issues</span>
+                            </div>
+                            <div class="floating-card card-4">
+                                <i class="bi bi-lightbulb"></i>
+                                <span>Get Suggestions</span>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- Features Section -->
+        <section class="features-section py-5">
+            <div class="container">
+                <h2 class="text-center mb-5">How It Works</h2>
+                <div class="row g-4">
+                    <div class="col-md-6 col-lg-3">
+                        <div class="feature-card">
+                            <div class="feature-icon bg-primary">
+                                <i class="bi bi-upload"></i>
+                            </div>
+                            <h5>1. Upload Data</h5>
+                            <p>Upload CSV, JSON, or Parquet files. We auto-detect column types and data quality issues.</p>
+                        </div>
+                    </div>
+                    <div class="col-md-6 col-lg-3">
+                        <div class="feature-card">
+                            <div class="feature-icon bg-success">
+                                <i class="bi bi-chat-dots"></i>
+                            </div>
+                            <h5>2. Describe Goals</h5>
+                            <p>Tell us what you want to predict. Our AI recommends the best models for your task.</p>
+                        </div>
+                    </div>
+                    <div class="col-md-6 col-lg-3">
+                        <div class="feature-card">
+                            <div class="feature-icon bg-warning">
+                                <i class="bi bi-gear"></i>
+                            </div>
+                            <h5>3. Train Models</h5>
+                            <p>Train with real-time metrics, early stopping, and automatic preprocessing.</p>
+                        </div>
+                    </div>
+                    <div class="col-md-6 col-lg-3">
+                        <div class="feature-card">
+                            <div class="feature-icon bg-danger">
+                                <i class="bi bi-bandaid"></i>
+                            </div>
+                            <h5>4. Get Diagnosis</h5>
+                            <p>Understand why your model performs the way it does and get actionable improvements.</p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- Supported Algorithms -->
+        <section class="algorithms-section py-5 bg-light">
+            <div class="container">
+                <h2 class="text-center mb-5">18 Supported Algorithms</h2>
+                <div class="row g-3">
+                    <div class="col-md-4">
+                        <div class="algo-category">
+                            <h6><i class="bi bi-tags me-2"></i>Classification</h6>
+                            <ul class="list-unstyled">
+                                <li><i class="bi bi-check-circle text-success me-2"></i>Logistic Regression</li>
+                                <li><i class="bi bi-check-circle text-success me-2"></i>Random Forest</li>
+                                <li><i class="bi bi-check-circle text-success me-2"></i>XGBoost</li>
+                                <li><i class="bi bi-check-circle text-success me-2"></i>LightGBM</li>
+                                <li><i class="bi bi-check-circle text-success me-2"></i>CatBoost</li>
+                            </ul>
+                        </div>
+                    </div>
+                    <div class="col-md-4">
+                        <div class="algo-category">
+                            <h6><i class="bi bi-graph-up-arrow me-2"></i>Regression</h6>
+                            <ul class="list-unstyled">
+                                <li><i class="bi bi-check-circle text-success me-2"></i>Linear Regression</li>
+                                <li><i class="bi bi-check-circle text-success me-2"></i>Ridge Regression</li>
+                                <li><i class="bi bi-check-circle text-success me-2"></i>Lasso Regression</li>
+                                <li><i class="bi bi-check-circle text-success me-2"></i>Random Forest</li>
+                                <li><i class="bi bi-check-circle text-success me-2"></i>XGBoost</li>
+                            </ul>
+                        </div>
+                    </div>
+                    <div class="col-md-4">
+                        <div class="algo-category">
+                            <h6><i class="bi bi-diagram-3 me-2"></i>Clustering & More</h6>
+                            <ul class="list-unstyled">
+                                <li><i class="bi bi-check-circle text-success me-2"></i>KMeans / DBSCAN</li>
+                                <li><i class="bi bi-check-circle text-success me-2"></i>TF-IDF + LR (NLP)</li>
+                                <li><i class="bi bi-check-circle text-success me-2"></i>BERT / DistilBERT</li>
+                                <li><i class="bi bi-check-circle text-success me-2"></i>Prophet (Time Series)</li>
+                                <li><i class="bi bi-check-circle text-success me-2"></i>Isolation Forest</li>
+                            </ul>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- Quick Start -->
+        <section class="quickstart-section py-5">
+            <div class="container text-center">
+                <h2 class="mb-4">Ready to Get Started?</h2>
+                <p class="lead text-muted mb-4">Upload your dataset and let AI For AI guide you through the entire ML pipeline.</p>
+                <a href="upload.html" class="btn btn-primary btn-lg px-5">
+                    <i class="bi bi-rocket-takeoff me-2"></i> Start Now
+                </a>
+            </div>
+        </section>
+    </main>
+
+    <!-- Chat Widget -->
+    <div id="chatWidget" class="chat-widget">
+        <div class="chat-header">
+            <div class="d-flex align-items-center">
+                <i class="bi bi-robot me-2"></i>
+                <span class="fw-bold">AI Assistant</span>
+            </div>
+            <button class="btn btn-sm btn-close btn-close-white" onclick="toggleChat()"></button>
+        </div>
+        <div class="chat-messages" id="chatMessages">
+            <!-- Messages will be added here -->
+        </div>
+        <div class="chat-input-container">
+            <input type="text" class="form-control" id="chatInput" placeholder="Ask me anything..." onkeypress="handleChatKeypress(event)">
+            <button class="btn btn-primary" onclick="sendChatMessage()">
+                <i class="bi bi-send"></i>
+            </button>
+        </div>
+    </div>
+
+    <!-- Chat Toggle Button (Mobile) -->
+    <button class="chat-toggle-btn" onclick="toggleChat()">
+        <i class="bi bi-chat-dots"></i>
+    </button>
+
+    <!-- Footer -->
+    <footer class="footer py-4 bg-dark text-white">
+        <div class="container text-center">
+            <p class="mb-0">AI For AI - Your ML Model Doctor &copy; 2026</p>
+        </div>
+    </footer>
+
+    <!-- Bootstrap JS -->
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/js/bootstrap.bundle.min.js"></script>
+    <!-- Custom JS -->
+    <script src="js/app.js"></script>
+</body>
+</html>

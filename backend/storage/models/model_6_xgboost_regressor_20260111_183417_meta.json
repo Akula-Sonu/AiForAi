@@ -1,0 +1,20 @@
+{
+  "experiment_id": 6,
+  "model_name": "xgboost_regressor",
+  "saved_at": "2026-01-11T18:34:17.706521",
+  "file_path": "storage\\models\\model_6_xgboost_regressor_20260111_183417.joblib",
+  "file_size_bytes": 364373,
+  "target_column": "Volume",
+  "train_metrics": {
+    "mse": 1.7278766956383568e+19,
+    "rmse": 4156773623.4228,
+    "mae": 2412091392.0,
+    "r2": 0.9655
+  },
+  "val_metrics": {
+    "mse": 1.608961808295778e+20,
+    "rmse": 12684485832.2905,
+    "mae": 4068415232.0,
+    "r2": 0.7384
+  }
+}

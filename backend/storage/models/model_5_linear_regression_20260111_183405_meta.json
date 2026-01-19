@@ -1,0 +1,20 @@
+{
+  "experiment_id": 5,
+  "model_name": "linear_regression",
+  "saved_at": "2026-01-11T18:34:05.682694",
+  "file_path": "storage\\models\\model_5_linear_regression_20260111_183405.joblib",
+  "file_size_bytes": 1041,
+  "target_column": "Volume",
+  "train_metrics": {
+    "mse": 1.3893918825434006e+20,
+    "rmse": 11787246847.9429,
+    "mae": 8323653404.2951,
+    "r2": 0.7223
+  },
+  "val_metrics": {
+    "mse": 2.423406077039809e+20,
+    "rmse": 15567292882.964,
+    "mae": 8333624181.8233,
+    "r2": 0.6059
+  }
+}

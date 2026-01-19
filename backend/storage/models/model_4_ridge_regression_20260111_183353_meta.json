@@ -1,0 +1,20 @@
+{
+  "experiment_id": 4,
+  "model_name": "ridge_regression",
+  "saved_at": "2026-01-11T18:33:53.889311",
+  "file_path": "storage\\models\\model_4_ridge_regression_20260111_183353.joblib",
+  "file_size_bytes": 977,
+  "target_column": "Volume",
+  "train_metrics": {
+    "mse": 1.3893919620526688e+20,
+    "rmse": 11787247185.2111,
+    "mae": 8323580967.5217,
+    "r2": 0.7223
+  },
+  "val_metrics": {
+    "mse": 2.423459798844302e+20,
+    "rmse": 15567465429.0424,
+    "mae": 8333576355.3642,
+    "r2": 0.6059
+  }
+}
